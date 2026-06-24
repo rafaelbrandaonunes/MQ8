@@ -1,0 +1,81 @@
+float tensao;
+
+float Rs=0;
+
+float Ro=0;
+
+float Rl = 4700; //Rl a principio é 4700
+
+const int botaoPin = 2; // pino do botão
+
+bool botaoPressionado = false;
+
+float ppm;
+
+double D;
+
+void setup() {
+
+Serial.begin(9600);
+
+pinMode(botaoPin, INPUT_PULLUP); // botão com resistor interno
+
+Serial.println("Aperte o botão quando o ar estiver limpo e você desejar calibrar o sensor");
+
+while (!botaoPressionado) {
+
+if (digitalRead(botaoPin) == LOW) {
+
+tensao = (analogRead(A0)*5.0000/1023.0000);
+
+Rs = (5*Rl/tensao) - Rl; //vem do divisor de tensão
+
+Ro = Rs;
+
+Serial.print("O valor da resistencia é ");
+
+Serial.print(Ro);
+
+Serial.println(" ohms");
+
+botaoPressionado = true;
+
+}
+
+}
+
+}
+
+void loop() {
+
+tensao = (analogRead(A0)*5.0000/1023.0000);
+
+Rs = ((5*Rl/tensao) - Rl);
+
+D = (Rs/Ro);
+
+ppm = pow(D/1.9902150223, 1.0/(-0.4522));
+
+Serial.print("PPM teorico: ");
+
+Serial.print(ppm);
+
+Serial.print(" tensão: ");
+
+Serial.print(tensao);
+
+Serial.print(" resistência Rs: ");
+
+Serial.print(Rs);
+
+Serial.print(" resistência Ro: ");
+
+Serial.print(Ro);
+
+Serial.print(" Rs/Ro: ");
+
+Serial.println(D);
+
+delay(1000);
+
+}
